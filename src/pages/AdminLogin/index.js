@@ -2,8 +2,9 @@ import Cookies from "js-cookie";
 import ReusableButton from "../../utils/ReusableButton";
 import { useState } from "react";
 import { API_URL } from "../../config";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import { adminSections } from "../AdminPanel/sections";
 
 const AdminLogin = () => {
   const [userName, setUserName] = useState("");
@@ -13,11 +14,13 @@ const AdminLogin = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const jwtToken = Cookies.get("loginWebToken");
   const navigate = useNavigate();
+  const from = useLocation().state?.from;
+  const target = Object.keys(adminSections).some(section => from === "/admin/" + section) ? from : "/admin/projects";
   const storeToken = (jwt) => {
     Cookies.set("loginWebToken", jwt, {
       expires: 1,
     });
-    navigate("/sercret-admin-table");
+    navigate(target, { replace: true });
   };
 
   const getLogin = async () => {
@@ -38,10 +41,11 @@ const AdminLogin = () => {
       } else {
         setIsLoginFailure(true);
         setErrorMessage(data?.message);
-        navigate("/error");
+
       }
     } catch (error) {
-      navigate("/error");
+      setIsLoginFailure(true);
+      setErrorMessage("Unable to reach the server. Please try again.");
     }
   };
 
@@ -52,7 +56,7 @@ const AdminLogin = () => {
     }
   };
 
-  if (jwtToken !== undefined) return <Navigate to="/sercret-admin-table" />;
+  if (jwtToken !== undefined) return <Navigate replace to={target} />;
   return (
     <div className="flex flex-col justify-center w-full h-[96vh] items-center bg-[#282C33]">
       <form
@@ -63,6 +67,7 @@ const AdminLogin = () => {
           Login
         </h1>
         <input
+          aria-label="Admin username" placeholder="Admin username" autoComplete="username" required
           type="text"
           className="w-52 bg-transparent border p-2 outline-blue-500 text-white focus:bg-gray-800 rounded-md"
           onChange={(e) => {
@@ -73,6 +78,7 @@ const AdminLogin = () => {
         />
         <div className="flex items-center">
           <input
+            aria-label="Password" placeholder="Password" autoComplete="current-password" required
             type={showPassword ? "text" : "password"}
             className="w-52 bg-transparent border p-2 outline-blue-500 text-white focus:bg-gray-800 rounded-md"
             onChange={(e) => {
@@ -82,7 +88,7 @@ const AdminLogin = () => {
             value={password}
           />
           <button
-            type="button"
+            aria-label={showPassword ? "Hide password" : "Show password"} type="button"
             className="w-fit ml-2"
             onClick={() => setShowPassword((prev) => !prev)}
           >

@@ -4,15 +4,16 @@ import EachProject from "../../components/EachProject";
 import HeadingReusableCode from "../../utils/HeadingReusableCode";
 import Shimmer from "../../components/Shimmer";
 import { API_URL } from "../../config";
-import { useNavigate } from "react-router-dom";
+
 
 const Projects = () => {
-  const navigate = useNavigate();
+  const [status, setStatus] = useState("loading");
   const [projectsData, setProjectsData] = useState([]);
   useEffect(() => {
     getData();
   }, []);
   const getData = async () => {
+    setStatus("loading");
     try {
       const options = {
         method: "GET",
@@ -27,6 +28,7 @@ const Projects = () => {
         const objectData = jsonData?.data?.map((eachItem) => ({
           id: eachItem._id,
           cloudinaryImageId: eachItem.cloudinary_image_id,
+          cloudinaryImageUrl: eachItem.cloudinary_image_url,
           description: eachItem.description,
           name: eachItem.name,
           githubUrl: eachItem.github_url,
@@ -34,28 +36,29 @@ const Projects = () => {
           websiteUrl: eachItem.website_url,
         }));
         setProjectsData(objectData);
+        setStatus("ready");
       } else {
-        setProjectsData([]);
+        setStatus("error");
       }
     } catch (error) {
-      navigate("/error");
+      setStatus("error");
     }
   };
   return (
     <div
-      className="font-fira p-1 xs:p-4 mt-4 sm:px-14 md:px-[80px] lg:px-[160px]"
+      className="page-section"
       id="projects"
     >
       <HeadingReusableCode name="Projects" />
       {projectsData.length > 0 ? (
-        <ul className="p-0 flex flex-col items-center sm:flex-row flex-wrap mt-4 space-x-0 space-y-3 sm:space-x-4 md:space-x-10 md:space-y-3">
-          <li></li>
-          {projectsData.map((eachItem) => (
-            <EachProject projectInfo={eachItem} key={eachItem.id} />
+        <ul className="project-grid">
+
+          {projectsData.map((eachItem, index) => (
+            <EachProject order={index % 3} projectInfo={eachItem} key={eachItem.id} />
           ))}
         </ul>
-      ) : (
-        <Shimmer />
+      ) : status === "loading" ? <Shimmer /> : (
+        <div className="project-state" role="status">{status === "ready" ? "No projects published yet." : <>Projects could not be loaded. <button onClick={getData}>Try again</button></>}</div>
       )}
     </div>
   );

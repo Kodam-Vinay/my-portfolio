@@ -1,32 +1,16 @@
-import { useState } from "react";
-import "./style.css";
-import { CLOUDINARY_ACCESS_URL, IMG_URL } from "../../config";
+import { cloudinaryVariant } from "../../config";
+import { defaultProfilePhoto } from "../../config/content";
 
-const ProfilePic = () => {
-  const [isMouseHovered, setMouseHovered] = useState(false);
-  return (
-    <div
-      className={`mt-4 static h-[250px] w-[230px] flex flex-col items-center p-1 rounded-md m-auto profile-pic-background  ${
-        isMouseHovered ? "shadow-white shadow-sm" : ""
-      }`}
-      onMouseEnter={() => setMouseHovered(true)}
-      onMouseLeave={() => setMouseHovered(false)}
-    >
-      <div
-        className={`flex flex-col items-center justify-center bg-blue-500 rounded-md ${
-          isMouseHovered
-            ? "apply-forward-spin-animation"
-            : "apply-reverse-spin-animation"
-        }`}
-      >
-        <img
-          src={CLOUDINARY_ACCESS_URL + IMG_URL}
-          alt="bgImage"
-          className="h-[242px] w-full"
-          title="profile-image"
-        />
-      </div>
-    </div>
-  );
-};
+const ProfilePic = ({ profile }) => (
+  <div className="portrait-frame">
+    <img
+      key={profile?.url}
+      src={profile ? cloudinaryVariant(profile.url, "f_auto,q_auto,c_fill,g_auto,w_640,h_728") : defaultProfilePhoto}
+      alt="Vinay Kumar Kodam" width="320" height="365"
+      onError={event => {
+        if (event.currentTarget.getAttribute("src") !== defaultProfilePhoto) event.currentTarget.src = defaultProfilePhoto;
+      }}
+    />
+  </div>
+);
 export default ProfilePic;

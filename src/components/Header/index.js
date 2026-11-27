@@ -1,33 +1,31 @@
+import { useState } from "react";
 import HomeLogo from "../svgs/Homelogo";
 import HamburgerIcon from "../svgs/HamburgerIcon";
 import NavigationLinks from "../NavigationLinks";
-import { useNavigate } from "react-router-dom";
+import SectionLink from "../SectionLink";
+import { cloudinaryVariant } from "../../config";
+
 
 const Header = (props) => {
-  const { hamburgerClicked, setHamburgerClicked, isWindowScrolled } = props;
-  const navigate = useNavigate();
-  const handleClickScroll = () => {
-    navigate("/");
-    const element = document.getElementById("/");
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const { hamburgerClicked, setHamburgerClicked, profile } = props;
+  const avatar = profile && cloudinaryVariant(profile.url, "f_auto,q_auto,c_fill,g_auto,w_72,h_72");
+  const [failedAvatar, setFailedAvatar] = useState(null);
   return (
     <nav
-      className={`header-container flex items-center justify-between px-4 py-2 md:px-[80px] lg:px-[170px] md:py-10 fixed top-0 z-10 w-full ${
-        isWindowScrolled ? "bg-gray-800" : "bg-transparent"
-      } ${hamburgerClicked ? "h-20" : "h-16"}`}
+      className="header-container flex items-center justify-between fixed top-0 z-10 w-full"
     >
-      <div
+      <SectionLink path="/"
         className="header-div-container flex items-center space-x-2 cursor-pointer"
-        onClick={handleClickScroll}
       >
-        <HomeLogo />
+        {avatar && avatar !== failedAvatar
+          ? <img key={avatar} className="header-avatar" src={avatar} width="32" height="32" alt=""
+              onError={() => setFailedAvatar(avatar)} />
+          : <HomeLogo />}
         <p className="font-bold text-white font-fira">Vinay</p>
-      </div>
+      </SectionLink>
 
-      <button
+      <div className="mobile-location md:hidden"><span>{props.activeLabel}</span>
+      <button aria-label="Open navigation" aria-expanded={hamburgerClicked}
         className="cursor-pointer md:hidden h-8"
         onClick={() => setHamburgerClicked((prev) => !prev)}
       >
@@ -35,6 +33,7 @@ const Header = (props) => {
           <HamburgerIcon className="add_zoom cursor-pointer hamburger-icon" />
         )}
       </button>
+      </div>
       <div className="hidden md:block">
         <NavigationLinks hamburgerStatus={hamburgerClicked} />
       </div>

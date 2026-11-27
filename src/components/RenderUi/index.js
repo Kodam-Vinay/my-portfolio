@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { NAVIGATION_LINKS } from "../../config";
+import "./portfolio.css";
+import "./motion.css";
+import { useEffect, useRef, useState } from "react";
+import { API_URL, NAVIGATION_LINKS } from "../../config";
+import { defaultContent } from "../../config/content";
 import useOnline from "../../utils/useOnline";
 import useActiveIdWithScroll from "../../utils/useActiveIdWithScroll";
 import OfflinePage from "../../pages/OfflinePage";
@@ -17,29 +20,28 @@ import Footer from "../Footer";
 
 const RenderUi = () => {
   const [hamburgerClicked, setHamburgerClicked] = useState(false);
-  const [activeId, setActiveId] = useState(NAVIGATION_LINKS[0].value);
+  const rootRef = useRef(null);
   const isOnline = useOnline();
-  const [isWindowScrolled, setWindowScrolled] = useState(false);
-
-  const onClickContextMenu = (event) => {
-    event.preventDefault();
-    return false;
-  };
-
-  const handleScroll = () => {
-    setWindowScrolled(window.scrollY > 25);
-  };
+  const activeId = useActiveIdWithScroll(rootRef, isOnline);
+  const [content, setContent] = useState(defaultContent);
 
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [activeId]);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [window.onload]);
-
-  useActiveIdWithScroll(NAVIGATION_LINKS, setActiveId);
+    if (!isOnline || !API_URL) return;
+    const controller = new AbortController();
+    fetch(API_URL + "content", { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => {
+        if (result?.data && !controller.signal.aborted) {
+          setContent({
+            skills: result.data.skills ?? defaultContent.skills,
+            about: result.data.about ?? defaultContent.about,
+            profile: result.data.profile ?? defaultContent.profile,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [isOnline]);
 
   if (!isOnline) {
     return <OfflinePage />;
@@ -49,20 +51,19 @@ const RenderUi = () => {
     <ScrollContext.Provider
       value={{
         activeId,
-        setActiveId,
         navligationLinksList: NAVIGATION_LINKS,
       }}
     >
       <div
-        className="bg-[#282C33] overflow-y-auto flex flex-col overflow-x-hidden add-animation-to-main-app"
-        onContextMenu={onClickContextMenu}
+        className="portfolio" ref={rootRef}
       >
-        <div className="hidden md:flex flex-col w-14 items-center fixed space-y-2 ml-4">
+        <div className="social-rail hidden md:flex flex-col w-14 items-center fixed space-y-2 ml-4">
           <StraightLine />
           <ContactUsIcons applyStroke="hover:stroke-blue-500" />
         </div>
         <Header
-          isWindowScrolled={isWindowScrolled}
+          profile={content.profile}
+          activeLabel={NAVIGATION_LINKS.find(link => link.value === activeId)?.id}
           hamburgerClicked={hamburgerClicked}
           setHamburgerClicked={setHamburgerClicked}
         />
@@ -72,15 +73,14 @@ const RenderUi = () => {
             setHamburgerClicked={setHamburgerClicked}
           />
         )}
-        <div className="mt-20">
-          <Home />
-          <Skills />
+        <main>
+          <Home profile={content.profile} />
+          <Skills groups={content.skills} />
           <Projects />
-          <About />
+          <About content={content.about} />
           <Contact />
-          <hr className="mt-10" />
-          <Footer />
-        </div>
+        </main>
+        <Footer />
       </div>
     </ScrollContext.Provider>
   );

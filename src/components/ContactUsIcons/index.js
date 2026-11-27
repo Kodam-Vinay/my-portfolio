@@ -11,17 +11,17 @@ const ContactUsIcons = (props) => {
   };
   return (
     <div className={`${className} z-10`}>
-      <Link to={LINKEDIN_URL} target="_blank">
+      <Link aria-label="LinkedIn" to={LINKEDIN_URL} target="_blank">
         <LinkedInIcon
           className={`add_zoom cursor-pointer ${nohover} ${addBgColor}`}
         />
       </Link>
-      <Link to={GITHUB_URL} target="_blank" rel="noreferrer">
+      <Link aria-label="GitHub" to={GITHUB_URL} target="_blank" rel="noreferrer">
         <GithubIcon
           className={`add_zoom cursor-pointer ${nohover} ${addBgColor}`}
         />
       </Link>
-      <button type="button" onClick={onClickMail}>
+      <button aria-label="Email Vinay" type="button" onClick={onClickMail}>
         <EmailIcon
           className={`add_zoom cursor-pointer ${nohover} ${addBgColor}`}
         />

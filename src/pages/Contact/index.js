@@ -1,3 +1,4 @@
+import ScrollReveal from "../../components/ScrollReveal";
 import { useState } from "react";
 import { BeatLoader } from "react-spinners";
 import HeadingReusableCode from "../../utils/HeadingReusableCode";
@@ -86,13 +87,13 @@ const Contact = () => {
     switch (status) {
       case constApiStatus.initial:
         return (
-          <ReusableButton type="submit" name="Send 📩" className="px-3 mt-2" />
+          <ReusableButton type="submit" name="Send message" className="px-3 mt-2" />
         );
       case constApiStatus.success:
         return (
           <ReusableButton
             type="submit"
-            name="Success ✅"
+            name="Message sent"
             className="px-3 mt-2 bg-green-300"
             isDisabledTrue={true}
           />
@@ -101,7 +102,7 @@ const Contact = () => {
         return (
           <ReusableButton
             type="submit"
-            name="Fail ❌"
+            name="Try again"
             className="px-3 mt-2 bg-red-300"
           />
         );
@@ -119,13 +120,13 @@ const Contact = () => {
   };
 
   return (
-    <div id="contact">
+    <div id="contact" className="page-section contact-section">
       <div className="h-20 p-10 w-20 hidden md:block relative right-20 top-36">
         <DesignBackgroundImage2 />
       </div>
-      <div className="font-fira p-1 xs:p-4 mt-4 sm:px-12 md:px-[65px] lg:px-[142px] flex flex-col">
+      <div className="contact-inner">
         <HeadingReusableCode name="Contact" />
-        <div className="mt-4 md:flex md:items-center space-x-6 justify-around">
+        <ScrollReveal className="contact-layout">
           <form onSubmit={onSubmitForm} className="space-y-3 order-2">
             <div className="space-y-3 md:space-y-0 md:flex md:space-x-3">
               <ReusableInput
@@ -153,13 +154,14 @@ const Contact = () => {
             <textarea
               className="bg-transparent border p-2 w-full outline-blue-500 text-white rounded-md focus:bg-gray-800"
               rows={5}
+              aria-label="Message"
               placeholder="Message"
               onChange={(event) => setMessage(event.target.value)}
               value={message}
               disabled={apiStatus.status === constApiStatus.success}
             />
             {renderButton()}
-            <p className="text-red-500">
+            <p role="status" className="text-red-400">
               {apiStatus.errorMsg ? apiStatus.errorMsg : null}
             </p>
           </form>
@@ -167,7 +169,7 @@ const Contact = () => {
           <div className="contact-image flex flex-col items-center">
             <ContactUsImage className="w-full xs:w-[280px]" />
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </div>
   );

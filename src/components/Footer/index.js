@@ -1,18 +1,19 @@
 import { Link } from "react-router-dom";
 import ContactUsIcons from "../ContactUsIcons";
+import ScrollReveal from "../ScrollReveal";
 import HomeLogo from "../svgs/Homelogo";
 import InstagramIcon from "../svgs/InstagramIcon";
 import { INSTA_URL } from "../../config";
 
 const Footer = () => {
   return (
-    <div className="font-fira p-1 xs:p-4 m-2 sm:px-14 md:px-[80px] lg:px-[150px] text-white flex flex-col items-center space-y-3 sm:flex-row sm:justify-between">
+    <ScrollReveal as="footer" className="portfolio-footer">
       <div className="header-div-container flex items-center space-x-2">
         <HomeLogo />
         <p className="font-bold text-white font-fira">Vinay</p>
       </div>
       <div className="flex items-center text-xl">
-        <span className="mr-2 mt-1"> © </span> VinayKumarKodam 2023
+        <span className="mr-2 mt-1"> © </span> Vinay Kumar Kodam
       </div>
       <div className="flex items-center">
         <ContactUsIcons
@@ -20,11 +21,11 @@ const Footer = () => {
           nohover="hover:text-base hover:h-base hover:h-8 hover:w-8"
           addBgColor="hover:bg-blue-400 hover:rounded-md hover:border"
         />
-        <Link to={INSTA_URL} target="_blank" className="ml-1">
+        <Link aria-label="Instagram" to={INSTA_URL} target="_blank" className="ml-1">
           <InstagramIcon className="cursor-pointer p-1 hover:bg-blue-400 hover:rounded-md hover:border add_zoom" />
         </Link>
       </div>
-    </div>
+    </ScrollReveal>
   );
 };
 export default Footer;

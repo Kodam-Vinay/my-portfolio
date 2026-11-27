@@ -7,6 +7,7 @@ const ReusableInput = (props) => {
       className={`bg-transparent border p-2 w-full outline-blue-500 text-white ${className} focus:bg-gray-800 rounded-md`}
       onChange={onChange}
       placeholder={placeholder}
+      aria-label={placeholder}
       value={value}
       disabled={isDisabledTrue}
     />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import EachContact from "../../components/EachContact";
 import { HashLoader } from "react-spinners";
 import { API_URL } from "../../config";
@@ -21,11 +21,7 @@ const AdminTable = () => {
     error: "",
   });
 
-  useEffect(() => {
-    getData();
-  }, []);
-
-  const getData = async () => {
+  const getData = useCallback(async () => {
     setUserContactDetails((prev) => ({
       ...prev,
       status: constApiStatus.inProgress,
@@ -59,7 +55,11 @@ const AdminTable = () => {
     } catch (error) {
       navigate("/error");
     }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    getData();
+  }, [getData]);
 
   const onClickDelete = async (id) => {
     try {

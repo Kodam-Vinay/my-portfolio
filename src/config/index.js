@@ -15,21 +15,33 @@ export const PDF_URL = "vinay_kumar_kodam_resume_mkosy8.pdf";
 export const DOCX_URL = "vinay_kumar_kodam_resume_bjakrs.docx";
 export const IMG_URL = "profile-image-logo.webp";
 
+export function projectImageUrl(publicId, url) {
+  return url || (publicId ? CLOUDINARY_ACCESS_URL + "projects-images/" + publicId : "");
+}
+
+export function cloudinaryVariant(url, transformation) {
+  return url.replace(/^(https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/)/, "$1" + transformation + "/");
+}
+
 export const NAVIGATION_LINKS = [
   {
     id: "Home",
-    value: "/",
+    value: "home",
+    path: "/",
   },
   {
-    id: "Works",
+    id: "Projects",
     value: "projects",
+    path: "/projects",
   },
   {
-    id: "About-Me",
+    id: "About",
     value: "about",
+    path: "/about",
   },
   {
     id: "Contact",
     value: "contact",
+    path: "/contact",
   },
 ];
